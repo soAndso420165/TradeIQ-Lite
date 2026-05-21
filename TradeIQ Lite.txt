@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradeIQ">
+<title>TradeIQ — Learn Swing Trading</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #00ff88;
+    --accent2: #ff6b35;
+    --accent3: #4d9fff;
+    --danger: #ff4444;
+    --text: #e8e8f0;
+    --text-muted: #6b6b80;
+    --text-dim: #3a3a4a;
+    --green: #00ff88;
+    --red: #ff4444;
+    --gold: #ffd700;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* ── HOME ── */
+  #home {
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-header {
+    padding: 60px 24px 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .logo {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .home-title {
+    font-size: clamp(42px, 10vw, 64px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+  }
+
+  .home-title span { color: var(--accent); }
+
+  .home-sub {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 320px;
+    margin-bottom: 40px;
+  }
+
+  .grid-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: 
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,136,0.08) 0%, transparent 70%);
+    top: -100px;
+    right: -100px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .modules-list {
+    padding: 0 24px 120px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .modules-label {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card:hover, .module-card:active {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .module-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .module-card.completed {
+    border-color: rgba(0,255,136,0.3);
+  }
+
+  .module-card.completed::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(0,255,136,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .module-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .module-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  .module-status {
+    font-size: 16px;
+  }
+
+  .module-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .module-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .module-progress {
+    margin-top: 12px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .module-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .module-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+
+  .tag-beginner { background: rgba(0,255,136,0.1); color: var(--accent); }
+  .tag-intermediate { background: rgba(77,159,255,0.1); color: var(--accent3); }
+  .tag-advanced { background: rgba(255,107,53,0.1); color: var(--accent2); }
+
+  .home-stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: -1px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── LESSON ── */
+  #lesson {
+    padding-bottom: 100px;
+  }
+
+  .lesson-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .lesson-header-info { flex: 1; min-width: 0; }
+
+  .lesson-module-name {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .lesson-title-small {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lesson-progress-bar {
+    height: 3px;
+    background: var(--border);
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+  }
+
+  .lesson-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  .lesson-body {
+    padding: 32px 24px;
+  }
+
+  .lesson-section-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    line-height: 1.1;
+  }
+
+  .lesson-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #c8c8d8;
+    margin-bottom: 20px;
+  }
+
+  .lesson-text strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .callout.warning {
+    border-left-color: var(--accent2);
+  }
+
+  .callout.info {
+    border-left-color: var(--accent3);
+  }
+
+  .callout strong {
+    color: var(--text);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── CANDLE VISUALS ── */
+  .visual-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+
+  .visual-title {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  .candle-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  /* ── KEY TERMS ── */
+  .term-grid {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .term-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .term-word {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .term-def {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── QUIZ ── */
+  #quiz { padding-bottom: 100px; }
+
+  .quiz-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+
+  .quiz-body {
+    padding: 32px 24px;
+  }
+
+  .quiz-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .quiz-q {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+    margin-bottom: 28px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 15px;
+    font-family: 'Syne', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--accent);
+    background: rgba(0,255,136,0.05);
+  }
+
+  .quiz-opt.correct {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.1);
+    color: var(--green);
+  }
+
+  .quiz-opt.wrong {
+    border-color: var(--red);
+    background: rgba(255,68,68,0.1);
+    color: var(--red);
+  }
+
+  .quiz-opt:disabled {
+    cursor: default;
+  }
+
+  .quiz-feedback {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.2); color: #a0ffcc; }
+  .quiz-feedback.wrong-fb { background: rgba(255,68,68,0.08); border: 1px solid rgba(255,68,68,0.2); color: #ffaaaa; }
+
+  .quiz-next-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    display: none;
+    letter-spacing: 0.5px;
+  }
+
+  .quiz-next-btn.show { display: block; }
+
+  /* ── RESULTS ── */
+  .results-body {
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .results-score {
+    font-size: 80px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: -4px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .results-score.pass { color: var(--accent); }
+  .results-score.fail { color: var(--accent2); }
+
+  .results-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 24px;
+  }
+
+  .results-msg {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 280px;
+    margin: 0 auto 40px;
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: none;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+  }
+
+  /* ── NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.97);
+    border-top: 1px solid var(--border);
+    padding: 12px 24px 28px;
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-btn-outline {
+    background: none;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .nav-btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  /* ── GLOSSARY ── */
+  #glossary { padding-bottom: 40px; }
+
+  .glossary-header {
+    padding: 24px 24px 0;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 5;
+  }
+
+  .glossary-title {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  .glossary-search {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    margin-bottom: 20px;
+    outline: none;
+  }
+
+  .glossary-search:focus { border-color: var(--accent); }
+
+  .glossary-list { padding: 0 24px; }
+
+  .glossary-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    padding: 16px 0 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .glossary-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--text-dim);
+  }
+
+  .glossary-word {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .glossary-def {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── CHEAT SHEET ── */
+  #cheatsheet { padding-bottom: 40px; }
+
+  .cheat-header {
+    padding: 24px 24px 0;
+  }
+
+  .cheat-title {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .cheat-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .cheat-body { padding: 0 24px 40px; }
+
+  .cheat-section {
+    margin-bottom: 28px;
+  }
+
+  .cheat-section-title {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .cheat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--text-dim);
+    gap: 12px;
+  }
+
+  .cheat-key {
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    max-width: 45%;
+  }
+
+  .cheat-val {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.97);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 24px;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    transition: color 0.15s;
+  }
+
+  .tab-item.active { color: var(--accent); }
+
+  .tab-icon { font-size: 20px; }
+
+  /* animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeIn 0.3s ease; }
+
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    margin-left: 8px;
+  }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  .highlight { color: var(--accent); font-weight: 700; }
+  .highlight-red { color: var(--red); font-weight: 700; }
+  .highlight-blue { color: var(--accent3); font-weight: 700; }
+  .highlight-gold { color: var(--gold); font-weight: 700; }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .pattern-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .pattern-card canvas { margin: 0 auto 8px; }
+
+  .pattern-name {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .pattern-type {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+  }
+
+  .indicator-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+
+  .indicator-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .indicator-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .indicator-signals {
+    display: flex;
+    gap: 8px;
+  }
+
+  .signal-pill {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .signal-bull { background: rgba(0,255,136,0.1); color: var(--green); }
+  .signal-bear { background: rgba(255,68,68,0.1); color: var(--red); }
+
+  .rr-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+
+  .rr-bar {
+    height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .splash {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease;
+  }
+
+  .splash-logo {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+  }
+
+  .splash-logo span { color: var(--accent); }
+
+  .splash-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 3px;
+  }
+
+  .splash-bar {
+    width: 120px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    margin-top: 32px;
+    overflow: hidden;
+  }
+
+  .splash-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0;
+    animation: loadBar 1.2s ease forwards;
+  }
+
+  @keyframes loadBar {
+    to { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-logo">Trade<span>IQ</span></div>
+  <div class="splash-sub">SWING TRADING COURSE</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<div class="grid-bg"></div>
+<div class="glow-orb"></div>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="screen active" id="home">
+  <div class="home-header">
+    <div class="logo">▶ TradeIQ</div>
+    <h1 class="home-title">Learn to<br>Swing<br><span>Trade.</span></h1>
+    <p class="home-sub">Zero to ready-to-practice. Master every concept a real swing trader needs.</p>
+    <div class="home-stats">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-complete">0</div>
+        <div class="stat-label">Done</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-total">8</div>
+        <div class="stat-label">Modules</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-pct">0%</div>
+        <div class="stat-label">Complete</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modules-list">
+    <div class="modules-label">Course Modules</div>
+    <div id="module-cards"></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="showTab('home')">
+      <span class="tab-icon">📈</span>Course
+    </button>
+    <button class="tab-item" onclick="showTab('glossary')">
+      <span class="tab-icon">📖</span>Glossary
+    </button>
+    <button class="tab-item" onclick="showTab('cheatsheet')">
+      <span class="tab-icon">⚡</span>Cheat Sheet
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ LESSON ═══════════════ -->
+<div class="screen" id="lesson">
+  <div class="lesson-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="lesson-header-info">
+      <div class="lesson-module-name" id="lesson-module-name"></div>
+      <div class="lesson-title-small" id="lesson-title-small"></div>
+    </div>
+    <div class="lesson-progress-bar">
+      <div class="lesson-progress-fill" id="lesson-progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="lesson-body fade-in" id="lesson-body"></div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn nav-btn-outline" id="lesson-prev" onclick="lessonPrev()">← Prev</button>
+    <button class="nav-btn nav-btn-primary" id="lesson-next" onclick="lessonNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div class="screen" id="quiz">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="lesson-header-info">
+      <div class="lesson-module-name" id="quiz-module-name"></div>
+      <div class="lesson-title-small">Quiz</div>
+    </div>
+    <div class="lesson-progress-bar">
+      <div class="lesson-progress-fill" id="quiz-progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-body fade-in" id="quiz-body"></div>
+</div>
+
+<!-- ═══════════════ RESULTS ═══════════════ -->
+<div class="screen" id="results">
+  <div class="results-body fade-in" id="results-body"></div>
+</div>
+
+<!-- ═══════════════ GLOSSARY ═══════════════ -->
+<div class="screen" id="glossary">
+  <div class="glossary-header">
+    <div class="glossary-title">Glossary</div>
+    <input class="glossary-search" type="text" placeholder="Search terms..." oninput="filterGlossary(this.value)">
+  </div>
+  <div class="glossary-list" id="glossary-list"></div>
+  <div class="tab-bar">
+    <button class="tab-item" onclick="showTab('home')">
+      <span class="tab-icon">📈</span>Course
+    </button>
+    <button class="tab-item active" onclick="showTab('glossary')">
+      <span class="tab-icon">📖</span>Glossary
+    </button>
+    <button class="tab-item" onclick="showTab('cheatsheet')">
+      <span class="tab-icon">⚡</span>Cheat Sheet
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+<div class="screen" id="cheatsheet">
+  <div class="cheat-header">
+    <div class="cheat-title">Cheat Sheet</div>
+    <div class="cheat-sub">Quick reference for all key concepts</div>
+  </div>
+  <div class="cheat-body" id="cheat-body"></div>
+  <div class="tab-bar">
+    <button class="tab-item" onclick="showTab('home')">
+      <span class="tab-icon">📈</span>Course
+    </button>
+    <button class="tab-item" onclick="showTab('glossary')">
+      <span class="tab-icon">📖</span>Glossary
+    </button>
+    <button class="tab-item active" onclick="showTab('cheatsheet')">
+      <span class="tab-icon">⚡</span>Cheat Sheet
+    </button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const MODULES = [
+  {
+    id: 0,
+    title: "What Is Swing Trading?",
+    desc: "The game you're learning to play — what it is, how it works, and why people do it.",
+    tag: "beginner",
+    icon: "🧠",
+    pages: [
+      {
+        title: "The Market Explained",
+        content: `<h2 class="lesson-section-title">What is the stock market?</h2>
+<p class="lesson-text">The stock market is where people buy and sell <strong>pieces of companies</strong> called <strong>shares</strong> (or stocks). When a company like Apple wants to raise money, it sells small pieces of itself to the public. You buy a share → you own a tiny piece of that company.</p>
+<p class="lesson-text">The price of a share goes <span class="highlight">up</span> when more people want to buy it than sell it. It goes <span class="highlight-red">down</span> when more people want to sell than buy. That's literally it — supply and demand.</p>
+<div class="callout"><strong>Why does price change?</strong>Company earnings, news, market sentiment, world events, rumors, big investors moving money — dozens of things move price. Your job as a trader is to read those clues on a chart.</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Stock / Share</div><div class="term-def">A piece of ownership in a company</div></div>
+  <div class="term-card"><div class="term-word">Ticker Symbol</div><div class="term-def">The short code for a stock — AAPL = Apple, TSLA = Tesla, SPY = S&P 500</div></div>
+  <div class="term-card"><div class="term-word">Market Cap</div><div class="term-def">Total value of all shares combined. Large-cap = safer, small-cap = more volatile</div></div>
+  <div class="term-card"><div class="term-word">Volume</div><div class="term-def">How many shares traded in a given day. High volume = high interest</div></div>
+</div>`
+      },
+      {
+        title: "Swing Trading vs Everything Else",
+        content: `<h2 class="lesson-section-title">Where does swing trading fit?</h2>
+<p class="lesson-text">There are different ways to trade. You need to know what swing trading is and what it <em>isn't</em>.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Day Trading</div><div class="term-def">Buy and sell within the same day. Super fast, high stress, needs a lot of screen time. Very risky for beginners.</div></div>
+  <div class="term-card"><div class="term-word">Swing Trading ✅</div><div class="term-def">Hold trades for 2 days to a few weeks. Catch a "swing" in price — a move from one level to another. This is what you're learning.</div></div>
+  <div class="term-card"><div class="term-word">Position Trading</div><div class="term-def">Hold for months to years. More like investing. Less frequent decisions.</div></div>
+  <div class="term-card"><div class="term-word">Buy & Hold Investing</div><div class="term-def">Buy quality stocks and hold forever. Warren Buffett style. Not trading.</div></div>
+</div>
+<div class="callout"><strong>Why Swing Trading?</strong>You don't need to stare at screens all day. You identify a setup, enter a trade, set your stop loss and target, and let it play out. Decisions happen mostly after market hours. Perfect for someone building something else simultaneously.</div>`
+      },
+      {
+        title: "How Swing Traders Make Money",
+        content: `<h2 class="lesson-section-title">The concept of buying low, selling high</h2>
+<p class="lesson-text">Simple concept: <strong>buy when you think price will go up, sell when it does.</strong> Or more advanced — short sell when price is going down (borrow shares, sell them, buy back cheaper). For now, focus on the basic direction: <span class="highlight">long trades</span> (buying).</p>
+<p class="lesson-text">A swing trader looks for stocks that are in a clear <strong>trend</strong> and waits for a small <strong>pullback</strong> (temporary dip) to enter — then rides the next wave up.</p>
+<div class="visual-box">
+  <div class="visual-title">THE SWING TRADE CONCEPT</div>
+  <canvas id="c-swing" width="300" height="160"></canvas>
+  <div class="candle-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Entry (pullback)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Target (profit)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Stop loss (exit if wrong)</div>
+  </div>
+</div>
+<div class="callout warning"><strong>Reality Check</strong>Not every trade wins. Professional traders win 40–60% of trades. They make money because their wins are BIGGER than their losses. Risk management is more important than being right.</div>`
+      },
+      {
+        title: "Markets & Sessions",
+        content: `<h2 class="lesson-section-title">When can you trade?</h2>
+<p class="lesson-text">The US stock market (where most swing traders operate) has specific hours:</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Pre-Market</div><div class="term-def">4:00 AM – 9:30 AM ET. Low volume, big spreads. Avoid trading here as a beginner.</div></div>
+  <div class="term-card"><div class="term-word">Regular Session ✅</div><div class="term-def">9:30 AM – 4:00 PM ET. This is when everything happens. Highest volume and liquidity.</div></div>
+  <div class="term-card"><div class="term-word">After-Hours</div><div class="term-def">4:00 PM – 8:00 PM ET. Low volume. Good for reading earnings reactions, not for entering trades.</div></div>
+  <div class="term-card"><div class="term-word">Liquidity</div><div class="term-def">How easy it is to buy/sell without moving the price. High liquidity = you can enter/exit smoothly.</div></div>
+</div>
+<div class="callout info"><strong>Swing Trader Advantage</strong>Since you hold for days, not minutes, you can check charts in the evening, plan your trades, and set your orders — all outside market hours. You're not glued to a screen.</div>`
+      }
+    ],
+    quiz: [
+      { q: "What happens to a stock's price when more people want to buy than sell?", opts: ["It stays the same", "It goes down", "It goes up", "It gets halted"], ans: 2, exp: "Basic supply and demand — more buyers than sellers drives price up." },
+      { q: "How long does a swing trader typically hold a trade?", opts: ["Seconds to minutes", "2 days to a few weeks", "1–5 years", "Same day always"], ans: 1, exp: "Swing traders hold for days to weeks, catching a 'swing' between price levels." },
+      { q: "What is a ticker symbol?", opts: ["The sound a stock makes", "A short code for a stock (like AAPL for Apple)", "The price of a stock", "A trading fee"], ans: 1, exp: "AAPL = Apple, TSLA = Tesla, SPY = S&P 500 ETF." },
+      { q: "What is volume?", opts: ["The loudness of market news", "How many shares were traded in a period", "The current price of a stock", "A type of chart pattern"], ans: 1, exp: "Volume = number of shares traded. High volume = high interest in that stock." },
+      { q: "Why can swing traders win even if they're only right 50% of the time?", opts: ["They use insider information", "Their wins are bigger than their losses", "They always pick the right stocks", "They trade after hours"], ans: 1, exp: "Risk/reward ratio is the key — if you risk $100 to make $300, you profit even winning half your trades." }
+    ]
+  },
+
+  {
+    id: 1,
+    title: "Reading Candlestick Charts",
+    desc: "The language of price — how to read any chart like a trader.",
+    tag: "beginner",
+    icon: "🕯️",
+    pages: [
+      {
+        title: "The Anatomy of a Candle",
+        content: `<h2 class="lesson-section-title">One candle = one time period</h2>
+<p class="lesson-text">A candlestick shows you 4 pieces of information for any time period — whether that's 1 minute, 1 hour, or 1 day:</p>
+<div class="visual-box">
+  <div class="visual-title">ANATOMY OF A CANDLESTICK</div>
+  <canvas id="c-anatomy" width="300" height="200"></canvas>
+</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Open</div><div class="term-def">Where price started at the beginning of the period</div></div>
+  <div class="term-card"><div class="term-word">Close</div><div class="term-def">Where price ended at the end of the period</div></div>
+  <div class="term-card"><div class="term-word">High</div><div class="term-def">The highest price reached during the period</div></div>
+  <div class="term-card"><div class="term-word">Low</div><div class="term-def">The lowest price reached during the period</div></div>
+  <div class="term-card"><div class="term-word">Body</div><div class="term-def">The rectangle between open and close. GREEN (bullish) = closed higher. RED (bearish) = closed lower.</div></div>
+  <div class="term-card"><div class="term-word">Wick / Shadow</div><div class="term-def">The thin lines above and below the body. Shows where price went but didn't close.</div></div>
+</div>`
+      },
+      {
+        title: "Reading Candle Size & Wicks",
+        content: `<h2 class="lesson-section-title">What the shape tells you</h2>
+<p class="lesson-text">The shape of a candle gives you clues about who's in control — buyers (bulls) or sellers (bears).</p>
+<div class="visual-box">
+  <div class="visual-title">CANDLE TYPES</div>
+  <canvas id="c-types" width="300" height="180"></canvas>
+</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Big Green Body</div><div class="term-def">Strong buying pressure. Bulls in control. Momentum moving up.</div></div>
+  <div class="term-card"><div class="term-word">Big Red Body</div><div class="term-def">Strong selling pressure. Bears in control. Momentum moving down.</div></div>
+  <div class="term-card"><div class="term-word">Long Upper Wick</div><div class="term-def">Price went high but got rejected. Sellers pushed it back down. Bearish signal.</div></div>
+  <div class="term-card"><div class="term-word">Long Lower Wick</div><div class="term-def">Price went low but buyers stepped in and pushed it back up. Bullish signal.</div></div>
+  <div class="term-card"><div class="term-word">Small Body (Doji)</div><div class="term-def">Open and close nearly equal. Indecision — neither side is in control. Watch for what comes next.</div></div>
+</div>`
+      },
+      {
+        title: "Key Candlestick Patterns",
+        content: `<h2 class="lesson-section-title">Patterns traders watch for</h2>
+<p class="lesson-text">Certain candle formations have <strong>meaning</strong> — they signal potential reversals or continuations. These are the most important ones:</p>
+<div class="pattern-grid">
+  <div class="pattern-card">
+    <canvas id="p1" width="100" height="80"></canvas>
+    <div class="pattern-name">Hammer</div>
+    <div class="pattern-type" style="color:var(--green)">BULLISH</div>
+  </div>
+  <div class="pattern-card">
+    <canvas id="p2" width="100" height="80"></canvas>
+    <div class="pattern-name">Shooting Star</div>
+    <div class="pattern-type" style="color:var(--red)">BEARISH</div>
+  </div>
+  <div class="pattern-card">
+    <canvas id="p3" width="100" height="80"></canvas>
+    <div class="pattern-name">Bullish Engulf</div>
+    <div class="pattern-type" style="color:var(--green)">BULLISH</div>
+  </div>
+  <div class="pattern-card">
+    <canvas id="p4" width="100" height="80"></canvas>
+    <div class="pattern-name">Bearish Engulf</div>
+    <div class="pattern-type" style="color:var(--red)">BEARISH</div>
+  </div>
+  <div class="pattern-card">
+    <canvas id="p5" width="100" height="80"></canvas>
+    <div class="pattern-name">Doji</div>
+    <div class="pattern-type" style="color:var(--gold)">NEUTRAL</div>
+  </div>
+  <div class="pattern-card">
+    <canvas id="p6" width="100" height="80"></canvas>
+    <div class="pattern-name">Marubozu</div>
+    <div class="pattern-type" style="color:var(--green)">BULLISH</div>
+  </div>
+</div>
+<div class="callout"><strong>Key Rule</strong>Never trade a single candle pattern alone. Look at the context — where is it happening? At support? After a big move down? The location matters as much as the pattern.</div>`
+      },
+      {
+        title: "Timeframes",
+        content: `<h2 class="lesson-section-title">Which timeframe to use</h2>
+<p class="lesson-text">Every candle represents a <strong>time period</strong>. A 1D (daily) candle = one whole trading day. A 1H candle = one hour. Same stock, different zoom level.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Weekly (1W)</div><div class="term-def">Big picture. See the major trend. Check this first.</div></div>
+  <div class="term-card"><div class="term-word">Daily (1D) ✅</div><div class="term-def">The main timeframe for swing traders. Most setups are found here.</div></div>
+  <div class="term-card"><div class="term-word">4-Hour (4H)</div><div class="term-def">More detail. Good for timing your entry once you've identified a setup on the daily.</div></div>
+  <div class="term-card"><div class="term-word">1-Hour (1H)</div><div class="term-def">Used for fine-tuning entries. Good for seeing intraday structure.</div></div>
+</div>
+<div class="callout info"><strong>Multi-Timeframe Analysis (MTF)</strong>Pro approach: Check weekly for trend direction → daily for the setup → 4H or 1H for the entry point. Always trade WITH the bigger trend.</div>`
+      }
+    ],
+    quiz: [
+      { q: "A green/bullish candlestick means:", opts: ["Price closed lower than it opened", "Price closed higher than it opened", "Price didn't move", "Volume was high"], ans: 1, exp: "Green = closed higher than open. Bulls were in control during that period." },
+      { q: "What does a long lower wick on a candle tell you?", opts: ["Sellers were in full control", "Price went low but buyers pushed it back up — bullish signal", "Price is about to crash", "The candle is invalid"], ans: 1, exp: "A long lower wick = buyers rejected lower prices and pushed price back up." },
+      { q: "What is a Doji candlestick?", opts: ["A big red candle", "A candle where open and close are nearly the same — shows indecision", "A pattern that always signals a reversal", "A candle with no wicks"], ans: 1, exp: "Doji = tiny body. Open ≈ Close. Neither bulls nor bears won. Signals indecision." },
+      { q: "What do the 'wicks' or 'shadows' on a candle represent?", opts: ["The opening and closing prices", "The highest and lowest prices reached during the period", "Volume spikes", "After-hours trading"], ans: 1, exp: "Wicks show the extremes — how high and low price went during the period." },
+      { q: "Which timeframe is most commonly used by swing traders?", opts: ["1-minute chart", "5-minute chart", "Daily (1D) chart", "Monthly chart"], ans: 2, exp: "Daily chart is the primary timeframe for swing traders. Weekly for context, 4H/1H for entry." }
+    ]
+  },
+
+  {
+    id: 2,
+    title: "Trends, Support & Resistance",
+    desc: "The foundation of all chart analysis — learn to see what the chart is actually doing.",
+    tag: "beginner",
+    icon: "📊",
+    pages: [
+      {
+        title: "Understanding Trends",
+        content: `<h2 class="lesson-section-title">The trend is your friend</h2>
+<p class="lesson-text">Markets don't move in a straight line — they move in <strong>waves</strong>. A trend is when price is generally moving in one direction over time.</p>
+<div class="visual-box">
+  <div class="visual-title">THREE TYPES OF TRENDS</div>
+  <canvas id="c-trends" width="300" height="180"></canvas>
+</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Uptrend (Bullish)</div><div class="term-def">Higher highs + higher lows. Price is stepping up. Buyers are in control. Look for longs (buys).</div></div>
+  <div class="term-card"><div class="term-word">Downtrend (Bearish)</div><div class="term-def">Lower highs + lower lows. Price is stepping down. Sellers are in control. Avoid buying.</div></div>
+  <div class="term-card"><div class="term-word">Sideways / Range</div><div class="term-def">No clear direction. Price bounces between a ceiling and floor. Wait for breakout.</div></div>
+</div>
+<div class="callout"><strong>Rule #1</strong>Trade WITH the trend, not against it. Buying in a downtrend is fighting the market. The trend will always have more force than your opinion.</div>`
+      },
+      {
+        title: "Support & Resistance",
+        content: `<h2 class="lesson-section-title">The most important concept in trading</h2>
+<p class="lesson-text"><strong>Support</strong> is a price level where buyers historically step in and stop price from falling further — like a floor. <strong>Resistance</strong> is where sellers historically push price back down — like a ceiling.</p>
+<div class="visual-box">
+  <div class="visual-title">SUPPORT & RESISTANCE</div>
+  <canvas id="c-snr" width="300" height="180"></canvas>
+</div>
+<div class="callout info"><strong>Why do these levels work?</strong>Because thousands of traders are all watching the same chart and have memory — they remember where price bounced before and act accordingly. Support and resistance are just areas of collective market memory.</div>
+<p class="lesson-text">Key rules: <strong>The more times price touches a level and bounces, the stronger it is.</strong> When price breaks through resistance, that old resistance becomes new support. This is called <span class="highlight">role reversal</span>.</p>`
+      },
+      {
+        title: "Drawing Trend Lines",
+        content: `<h2 class="lesson-section-title">How to draw trend lines correctly</h2>
+<p class="lesson-text">A <strong>trend line</strong> connects a series of highs or lows to show the direction of a trend. It also acts as dynamic support or resistance.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Uptrend Line</div><div class="term-def">Connect at least 2-3 LOWS in an uptrend. Price tends to bounce off this line. A break below = trend weakening.</div></div>
+  <div class="term-card"><div class="term-word">Downtrend Line</div><div class="term-def">Connect at least 2-3 HIGHS in a downtrend. Price tends to reject this line. A break above = trend weakening.</div></div>
+  <div class="term-card"><div class="term-word">The More Touches, The Stronger</div><div class="term-def">A trend line touched 4-5 times is far more significant than one touched twice.</div></div>
+</div>
+<div class="callout warning"><strong>Common Mistake</strong>Don't force trend lines. If it doesn't fit cleanly, it's not a trend line — it's wishful thinking. The best trend lines are obvious, not squeezed to make a fit.</div>`
+      },
+      {
+        title: "Structure: Highs & Lows",
+        content: `<h2 class="lesson-section-title">Market structure is everything</h2>
+<p class="lesson-text">Reading price structure means tracking the sequence of <strong>swing highs</strong> and <strong>swing lows</strong>. This is how you identify a trend objectively, not subjectively.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Higher High (HH)</div><div class="term-def">Price makes a new peak above the previous peak. Bullish sign.</div></div>
+  <div class="term-card"><div class="term-word">Higher Low (HL)</div><div class="term-def">Price pulls back but stays above the last pullback. Bullish — buyers are stepping in earlier.</div></div>
+  <div class="term-card"><div class="term-word">Lower High (LH)</div><div class="term-def">Price can't reach the last peak. Bearish — sellers are getting in earlier.</div></div>
+  <div class="term-card"><div class="term-word">Lower Low (LL)</div><div class="term-def">Price breaks below the last low. Bearish continuation.</div></div>
+  <div class="term-card"><div class="term-word">Break of Structure (BOS)</div><div class="term-def">When price breaks a key swing point — signals potential trend change. Major alert.</div></div>
+</div>
+<div class="callout"><strong>The Uptrend Recipe</strong>HH → HL → HH → HL → HH. As long as higher lows keep forming, the uptrend is intact. When a higher low fails (price breaks the last HL), start watching for a reversal.</div>`
+      }
+    ],
+    quiz: [
+      { q: "An uptrend is defined by:", opts: ["Lower highs and lower lows", "Higher highs and higher lows", "Sideways price movement", "Random price spikes"], ans: 1, exp: "Uptrend = HH + HL sequence. Price is stepping up with buyers in control." },
+      { q: "What is a 'support' level?", opts: ["A price where sellers dominate", "A price where buyers historically step in, acting like a floor", "A stock analyst's recommendation", "The daily high"], ans: 1, exp: "Support = price floor where buyers step in. The more it's tested and holds, the stronger it is." },
+      { q: "When resistance is broken, what often happens to it?", opts: ["It disappears forever", "It becomes new support (role reversal)", "The stock gets delisted", "It becomes stronger resistance"], ans: 1, exp: "This is called 'role reversal' — old resistance flips to new support once broken." },
+      { q: "To draw an uptrend line correctly, you connect:", opts: ["A series of highs", "A series of lows", "The open and close prices", "Random price points"], ans: 1, exp: "Uptrend line = connect the LOWS. This shows the floor of the trend." },
+      { q: "What does 'Break of Structure' (BOS) mean?", opts: ["A stock's earnings miss", "When price breaks a key swing high or low — signals potential trend change", "When a stock splits", "A gap in price from overnight"], ans: 1, exp: "BOS = price breaks a key structural point. It's a major signal that trend dynamics may be shifting." }
+    ]
+  },
+
+  {
+    id: 3,
+    title: "Chart Patterns",
+    desc: "The setups that repeat in the market over and over — learn to spot them.",
+    tag: "intermediate",
+    icon: "🔷",
+    pages: [
+      {
+        title: "Why Patterns Repeat",
+        content: `<h2 class="lesson-section-title">Human psychology = repeating patterns</h2>
+<p class="lesson-text">Chart patterns work because they reflect <strong>human psychology</strong> — fear, greed, hope, panic. Markets are made of people, and people react to similar situations in similar ways. That's why the same patterns form over and over across every market, every decade.</p>
+<div class="callout"><strong>The Goal</strong>You're not predicting the future — you're identifying setups where the probability of a move in one direction is higher than the other. That's all trading is: probabilities, not certainties.</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Continuation Pattern</div><div class="term-def">Price takes a pause, then continues in the same direction. Trade WITH the trend.</div></div>
+  <div class="term-card"><div class="term-word">Reversal Pattern</div><div class="term-def">Price shows signs of changing direction. Can be riskier — trade with confirmation only.</div></div>
+  <div class="term-card"><div class="term-word">Breakout</div><div class="term-def">Price moves through a key level (support or resistance). Often leads to a big move.</div></div>
+</div>`
+      },
+      {
+        title: "Continuation Patterns",
+        content: `<h2 class="lesson-section-title">The trend pauses, then continues</h2>
+<p class="lesson-text">These patterns form during a trend when price "rests" before continuing. They're some of the best setups because you're trading with the trend.</p>
+<div class="term-grid">
+  <div class="term-card">
+    <div class="term-word">Bull Flag 🚩</div>
+    <div class="term-def">Strong move up (flagpole), then price consolidates in a slight downward channel (flag). When price breaks out upward — buy. Target = length of the flagpole added above breakout.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Bear Flag</div>
+    <div class="term-def">Strong move down, then price consolidates in a slight upward channel. When it breaks down again — a short opportunity.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Ascending Triangle</div>
+    <div class="term-def">Flat top (resistance), rising bottom (buyers making higher lows). Bullish — breakout above flat top = buy signal.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Descending Triangle</div>
+    <div class="term-def">Flat bottom (support), falling top (sellers making lower highs). Bearish — breakdown below flat bottom.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Symmetrical Triangle</div>
+    <div class="term-def">Tightening price action — lower highs + higher lows. Can break either direction. Wait for confirmation.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Wedge (Rising / Falling)</div>
+    <div class="term-def">Rising wedge = bearish (can't sustain higher prices). Falling wedge = bullish (sellers losing steam).</div>
+  </div>
+</div>`
+      },
+      {
+        title: "Reversal Patterns",
+        content: `<h2 class="lesson-section-title">When a trend is about to flip</h2>
+<p class="lesson-text">Reversal patterns signal that the current trend may be ending and reversing. These need <strong>confirmation</strong> — don't jump in early.</p>
+<div class="term-grid">
+  <div class="term-card">
+    <div class="term-word">Head & Shoulders</div>
+    <div class="term-def">Left shoulder → Head (highest peak) → Right shoulder. Neckline = support. Break below neckline = sell signal. One of the most reliable reversal patterns.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Inverse H&S</div>
+    <div class="term-def">Upside-down Head & Shoulders. Signals end of downtrend. Break above neckline = buy signal.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Double Top</div>
+    <div class="term-def">Price hits the same resistance twice and can't break through. W-shape upside down. Break below the middle = sell signal.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Double Bottom</div>
+    <div class="term-def">Price hits the same support twice. W-shape. Break above the middle = buy signal. Strong reversal.</div>
+  </div>
+  <div class="term-card">
+    <div class="term-word">Triple Top / Bottom</div>
+    <div class="term-def">Same as double but tested 3 times. Even stronger signal when it finally breaks.</div>
+  </div>
+</div>
+<div class="callout warning"><strong>Always Wait for the Break</strong>The pattern doesn't confirm until price breaks through the key level. Many beginners enter too early and get caught in fakeouts.</div>`
+      },
+      {
+        title: "Volume Confirms Patterns",
+        content: `<h2 class="lesson-section-title">Volume is the gasoline</h2>
+<p class="lesson-text"><strong>Volume</strong> is the number of shares traded. It tells you whether a move is real or fake. A breakout on high volume = conviction. A breakout on low volume = potential fake-out.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Volume Confirms Breakout</div><div class="term-def">Price breaks resistance + volume spikes = real move. Strong signal.</div></div>
+  <div class="term-card"><div class="term-word">Low Volume Breakout</div><div class="term-def">Price breaks resistance + volume is weak = fakeout risk. Price may reverse.</div></div>
+  <div class="term-card"><div class="term-word">Volume Climax</div><div class="term-def">Extremely high volume spike, often signals exhaustion — the move may be ending.</div></div>
+  <div class="term-card"><div class="term-word">Volume Dry Up</div><div class="term-def">Very low volume during a pullback in an uptrend = sellers aren't there. Bullish continuation.</div></div>
+</div>
+<div class="callout info"><strong>Rule of Thumb</strong>You want to see volume EXPAND on moves in your direction and CONTRACT on pullbacks. That's the signature of a healthy trend.</div>`
+      }
+    ],
+    quiz: [
+      { q: "What is a bull flag pattern?", opts: ["A sharp drop followed by a bounce", "A strong upward move followed by a slight downward consolidation, then a breakout higher", "Two equal highs at the same level", "A sideways channel going nowhere"], ans: 1, exp: "Bull flag = flagpole (big move up) + flag (slight pullback/consolidation) + breakout up. Classic continuation." },
+      { q: "A Head & Shoulders pattern signals:", opts: ["Continuation of an uptrend", "A potential reversal from uptrend to downtrend", "A stock about to go sideways", "A bullish breakout"], ans: 1, exp: "H&S is a top reversal pattern. Left shoulder, head (highest), right shoulder. Break below neckline = bearish." },
+      { q: "What should you look for to CONFIRM a breakout?", opts: ["A gap down the next day", "High volume accompanying the price break", "A news announcement", "RSI below 30"], ans: 1, exp: "Volume confirms breakouts. High volume on the break = real move. Low volume = potential fakeout." },
+      { q: "What does a Double Bottom pattern signal?", opts: ["Continuation of a downtrend", "A potential reversal from downtrend to uptrend", "Extreme overbought conditions", "Insider selling"], ans: 1, exp: "Double bottom (W-shape) = price tested same support twice. Break above middle = buy signal." },
+      { q: "What is a 'fakeout'?", opts: ["A false earnings report", "When price appears to break a level but quickly reverses back", "A stock that's overvalued", "A broker error"], ans: 1, exp: "Fakeout = price breaks a level, triggering entries, then reverses. Low volume breakouts are high fakeout risk." }
+    ]
+  },
+
+  {
+    id: 4,
+    title: "Technical Indicators",
+    desc: "The tools traders use to measure momentum, trend strength, and overbought/oversold conditions.",
+    tag: "intermediate",
+    icon: "📡",
+    pages: [
+      {
+        title: "What Indicators Actually Are",
+        content: `<h2 class="lesson-section-title">Math applied to price</h2>
+<p class="lesson-text">Indicators are <strong>mathematical formulas applied to price data</strong> to help you see things that aren't obvious on a raw chart — like how strong a trend is, whether a stock is overbought, or when momentum is shifting.</p>
+<div class="callout warning"><strong>Important Truth</strong>Indicators are LAGGING — they're based on past price data. They confirm what's happened, not predict the future. Price action (reading candles and structure) always comes first. Indicators are a second opinion, not the main decision.</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Trend Indicators</div><div class="term-def">Tell you the direction and strength of a trend. Examples: Moving Averages, MACD</div></div>
+  <div class="term-card"><div class="term-word">Momentum Indicators</div><div class="term-def">Tell you the speed of price movement. Examples: RSI, Stochastic</div></div>
+  <div class="term-card"><div class="term-word">Volatility Indicators</div><div class="term-def">Tell you how much price is moving. Examples: Bollinger Bands, ATR</div></div>
+  <div class="term-card"><div class="term-word">Volume Indicators</div><div class="term-def">Measure buying/selling pressure via volume. Examples: OBV, Volume bars</div></div>
+</div>`
+      },
+      {
+        title: "Moving Averages",
+        content: `<h2 class="lesson-section-title">The most used indicator in trading</h2>
+<p class="lesson-text">A Moving Average (MA) smooths out price data to show you the average price over a set period. It removes noise and shows you the trend direction clearly.</p>
+<div class="indicator-visual">
+  <div class="indicator-name">Simple Moving Average (SMA)</div>
+  <div class="indicator-desc">Average closing price over X periods. 50 SMA = average of last 50 daily closes. Slower to react, filters more noise.</div>
+  <div class="indicator-signals">
+    <span class="signal-pill signal-bull">BULL: Price above MA</span>
+    <span class="signal-pill signal-bear">BEAR: Price below MA</span>
+  </div>
+</div>
+<div class="indicator-visual">
+  <div class="indicator-name">Exponential Moving Average (EMA)</div>
+  <div class="indicator-desc">Like SMA but gives more weight to recent prices. Reacts faster to price changes. More popular among swing traders.</div>
+  <div class="indicator-signals">
+    <span class="signal-pill signal-bull">BULL: Price above EMA</span>
+    <span class="signal-pill signal-bear">BEAR: Price below EMA</span>
+  </div>
+</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Key MAs to Know</div><div class="term-def">20 EMA (short-term), 50 EMA (medium-term), 200 MA (long-term trend). These are watched by millions of traders so they act as self-fulfilling support/resistance.</div></div>
+  <div class="term-card"><div class="term-word">Golden Cross</div><div class="term-def">50 MA crosses ABOVE 200 MA. Bullish long-term signal.</div></div>
+  <div class="term-card"><div class="term-word">Death Cross</div><div class="term-def">50 MA crosses BELOW 200 MA. Bearish long-term signal.</div></div>
+  <div class="term-card"><div class="term-word">MA Crossover Strategy</div><div class="term-def">When faster MA crosses above slower MA = buy signal. When it crosses below = sell signal.</div></div>
+</div>`
+      },
+      {
+        title: "RSI — Relative Strength Index",
+        content: `<h2 class="lesson-section-title">The overbought/oversold meter</h2>
+<p class="lesson-text">RSI is a momentum indicator on a scale of <strong>0 to 100</strong>. It tells you whether a stock is overbought (potentially due for a pullback) or oversold (potentially due for a bounce).</p>
+<div class="indicator-visual">
+  <div class="indicator-name">RSI — How to Read It</div>
+  <div class="indicator-desc">Above 70 = Overbought (consider exits or avoid new longs). Below 30 = Oversold (potential bounce coming). Around 50 = Neutral momentum.</div>
+  <div class="indicator-signals">
+    <span class="signal-pill signal-bull">BUY ZONE: RSI &lt; 30</span>
+    <span class="signal-pill signal-bear">SELL ZONE: RSI &gt; 70</span>
+  </div>
+</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">RSI Divergence (KEY)</div><div class="term-def">Price makes a new high but RSI makes a lower high = BEARISH divergence. Momentum weakening — potential reversal. One of the most powerful signals.</div></div>
+  <div class="term-card"><div class="term-word">RSI Support at 40-50</div><div class="term-def">In a strong uptrend, RSI often bounces from 40-50 instead of going below 30. The trend is so strong it doesn't get oversold.</div></div>
+</div>
+<div class="callout warning"><strong>Don't Just Fade Overbought</strong>A stock can stay overbought (RSI 70+) for a long time during strong uptrends. RSI alone isn't enough to short. Use it as one signal among several.</div>`
+      },
+      {
+        title: "MACD & Bollinger Bands",
+        content: `<h2 class="lesson-section-title">Two more essential tools</h2>
+<div class="indicator-visual">
+  <div class="indicator-name">MACD (Moving Average Convergence Divergence)</div>
+  <div class="indicator-desc">Shows the relationship between two EMAs (usually 12 and 26). Consists of MACD line, Signal line, and Histogram.</div>
+  <div class="indicator-signals">
+    <span class="signal-pill signal-bull">BUY: MACD crosses above signal</span>
+    <span class="signal-pill signal-bear">SELL: MACD crosses below signal</span>
+  </div>
+</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">MACD Histogram</div><div class="term-def">Bars showing the difference between MACD and signal line. When bars get smaller = momentum fading. Watch for direction change.</div></div>
+  <div class="term-card"><div class="term-word">MACD Divergence</div><div class="term-def">Like RSI divergence — price new high but MACD lower = weakening momentum. Reversal warning.</div></div>
+</div>
+<div class="indicator-visual">
+  <div class="indicator-name">Bollinger Bands (BB)</div>
+  <div class="indicator-desc">Three bands: middle (20 SMA) + upper and lower bands (2 standard deviations away). Bands contract when volatility is low and expand when high.</div>
+  <div class="indicator-signals">
+    <span class="signal-pill signal-bull">BULL: Squeeze then upside break</span>
+    <span class="signal-pill signal-bear">BEAR: Price walks down lower band</span>
+  </div>
+</div>
+<div class="callout info"><strong>Bollinger Squeeze</strong>When bands get very tight = volatility is very low = a BIG move is coming. You don't know which direction, but the squeeze → breakout pattern is powerful.</div>`
+      }
+    ],
+    quiz: [
+      { q: "What does RSI above 70 indicate?", opts: ["Oversold — time to buy", "Overbought — stock may be due for a pullback", "Perfect entry point", "Volume is low"], ans: 1, exp: "RSI above 70 = overbought. Not a guaranteed sell signal, but a warning that buyers may be exhausted." },
+      { q: "What is a 'Golden Cross'?", opts: ["When RSI hits 50", "When the 50 MA crosses above the 200 MA — bullish long-term signal", "When a stock hits an all-time high", "When MACD crosses zero"], ans: 1, exp: "Golden Cross = 50 MA crosses above 200 MA. Widely watched bullish signal." },
+      { q: "What does 'RSI Divergence' mean?", opts: ["RSI and price are moving the same direction", "Price makes a new high but RSI makes a lower high — momentum is weakening", "RSI is at exactly 50", "Two RSI lines crossing"], ans: 1, exp: "Divergence = price and indicator disagreeing. Price new high + RSI lower high = buyers losing steam = reversal warning." },
+      { q: "What does a Bollinger Band 'squeeze' indicate?", opts: ["The stock is about to be delisted", "Volatility is very low and a big move is coming soon", "The stock is overbought", "Volume is extremely high"], ans: 1, exp: "BB squeeze = bands tightening = low volatility consolidation before a large directional move." },
+      { q: "An EMA (Exponential Moving Average) differs from an SMA because:", opts: ["It uses volume data", "It gives more weight to recent prices and reacts faster", "It's calculated weekly only", "It's more accurate for long-term trends"], ans: 1, exp: "EMA weights recent data more heavily = more responsive to recent price changes. Preferred by swing traders." }
+    ]
+  },
+
+  {
+    id: 5,
+    title: "Risk Management",
+    desc: "The most important module. This is what separates professionals from gamblers.",
+    tag: "intermediate",
+    icon: "🛡️",
+    pages: [
+      {
+        title: "Why Risk Management is #1",
+        content: `<h2 class="lesson-section-title">Protecting capital is the only job</h2>
+<p class="lesson-text">Here's a hard truth: <strong>you will lose trades.</strong> Every trader does. The ones who survive and eventually profit are the ones who manage risk so that losses never wipe them out before winners have a chance to recover.</p>
+<div class="callout warning"><strong>Math of Drawdowns</strong>Lose 10% → need 11% to recover. Lose 25% → need 33% to recover. Lose 50% → need 100% to recover. Lose 75% → need 300% to recover. Losses hurt MORE than gains help. Protecting your account is everything.</div>
+<p class="lesson-text">Professional traders focus on: <span class="highlight">how much they CAN lose</span>, not how much they hope to make. If you get the downside right, the upside takes care of itself.</p>`
+      },
+      {
+        title: "Stop Losses — Your Safety Net",
+        content: `<h2 class="lesson-section-title">Always know your exit before your entry</h2>
+<p class="lesson-text">A <strong>stop loss</strong> is a pre-set price where you automatically exit a losing trade. It's not optional — it's what keeps you alive as a trader.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Hard Stop Loss</div><div class="term-def">An actual order placed with your broker. Auto-executes when price hits your level. The correct way.</div></div>
+  <div class="term-card"><div class="term-word">Mental Stop Loss</div><div class="term-def">You plan to exit manually at a level. Dangerous — emotion gets in the way. Not recommended.</div></div>
+  <div class="term-card"><div class="term-word">Where to Place It</div><div class="term-def">Below the last swing low (for longs). Below support. Not arbitrary — let the chart structure tell you.</div></div>
+  <div class="term-card"><div class="term-word">Moving Your Stop</div><div class="term-def">Once trade goes in your favor, trail your stop up to lock in profits. Never move stop in the WRONG direction.</div></div>
+</div>
+<div class="callout"><strong>Iron Rule</strong>If you're in a trade and it hits your stop loss — get out. No excuses, no "maybe it'll come back." The stop was your plan. Honor it.</div>`
+      },
+      {
+        title: "Risk/Reward Ratio",
+        content: `<h2 class="lesson-section-title">The math behind profitability</h2>
+<p class="lesson-text">Before every trade, calculate your <strong>Risk/Reward ratio (R:R)</strong>. This is how much you stand to gain vs. how much you risk losing.</p>
+<div class="rr-visual">
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;font-family:'Space Mono',monospace;letter-spacing:2px;">1:2 RISK/REWARD EXAMPLE</div>
+  <div class="rr-bar" style="background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.3);color:var(--red);width:50%">RISK: -$100</div>
+  <div class="rr-bar" style="background:rgba(0,255,136,0.15);border:1px solid rgba(0,255,136,0.3);color:var(--green)">REWARD: +$200</div>
+</div>
+<p class="lesson-text">With a <strong>1:2 R:R</strong>, you only need to be right <span class="highlight">34% of the time</span> to be profitable. With a <strong>1:3 R:R</strong>, you only need to win <span class="highlight">25% of trades</span> to break even.</p>
+<div class="callout info"><strong>Minimum Standard</strong>Never take a trade with less than 1:2 risk/reward. Ideally aim for 1:3 or better. If the potential profit isn't at least twice the risk, skip the trade — there will be better ones.</div>`
+      },
+      {
+        title: "Position Sizing",
+        content: `<h2 class="lesson-section-title">How much to put into each trade</h2>
+<p class="lesson-text">Position sizing = how many shares to buy. This controls how much of your account is at risk on any single trade.</p>
+<div class="callout"><strong>The 1-2% Rule</strong>Never risk more than 1-2% of your total account on a single trade. If you have $5,000, risk no more than $50-$100 per trade. This way, even 10 straight losses only costs you 10-20% — survivable.</div>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">The Formula</div><div class="term-def">Shares = (Account × Risk%) ÷ (Entry Price − Stop Loss Price). Example: $5,000 × 1% = $50 risk. If stop is $2 below entry, buy 25 shares ($50 ÷ $2).</div></div>
+  <div class="term-card"><div class="term-word">Why Size Matters</div><div class="term-def">You can be right about the direction but still blow up if you're overleveraged. Position sizing is how you stay in the game long enough to get good.</div></div>
+</div>
+<div class="callout warning"><strong>The Beginner Mistake</strong>Going all-in on a trade because you're "sure" about it. You're never sure. The market doesn't care how certain you feel.</div>`
+      }
+    ],
+    quiz: [
+      { q: "If you lose 50% of your account, what return do you need to break even?", opts: ["50%", "75%", "100%", "25%"], ans: 2, exp: "If $10,000 → $5,000 (lost 50%), you need $5,000 gain = 100% return on remaining capital just to break even." },
+      { q: "Where should you place a stop loss on a long (buy) trade?", opts: ["At a random round number", "Below the last significant swing low or support level", "At 10% below entry always", "Wherever feels comfortable"], ans: 1, exp: "Stop loss should be placed at a logical chart level — below the last swing low or support. Let structure decide, not emotion." },
+      { q: "What is a 1:3 risk/reward ratio?", opts: ["You risk $3 to make $1", "You risk $1 to make $3", "Win rate must be 75%", "Only risk $3 per trade"], ans: 1, exp: "1:3 R:R = risk $1 to make $3. At this ratio you only need to win 25% of trades to break even." },
+      { q: "What is the 1-2% rule in position sizing?", opts: ["Only trade stocks that move 1-2% per day", "Never risk more than 1-2% of your total account on a single trade", "Buy 1-2 shares at a time", "Set stop loss 1-2% below entry"], ans: 1, exp: "Never risk more than 1-2% of your account per trade. This keeps losses manageable across a losing streak." },
+      { q: "What is the minimum risk/reward ratio you should accept for a trade?", opts: ["1:0.5", "1:1", "1:2", "1:5"], ans: 2, exp: "Minimum 1:2 — your potential profit should be at least twice your risk. Below this, the math doesn't work long-term." }
+    ]
+  },
+
+  {
+    id: 6,
+    title: "Trade Setup & Execution",
+    desc: "How to actually find a trade, plan it, enter it, and manage it from start to finish.",
+    tag: "advanced",
+    icon: "🎯",
+    pages: [
+      {
+        title: "The Trading Checklist",
+        content: `<h2 class="lesson-section-title">Your pre-trade questions</h2>
+<p class="lesson-text">Before entering any trade, go through this checklist. Every "yes" makes the trade better. Any major "no" = skip the trade and find a better one.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">✅ What's the trend?</div><div class="term-def">Check the weekly and daily. Is price in an uptrend, downtrend, or range? Trade WITH the major trend.</div></div>
+  <div class="term-card"><div class="term-word">✅ Is there a clear setup?</div><div class="term-def">Is there a recognizable pattern? Bull flag? Support bounce? Triangle breakout? The setup must be clear and defined.</div></div>
+  <div class="term-card"><div class="term-word">✅ Where's my stop loss?</div><div class="term-def">Defined BEFORE entering. Below support, below swing low. You must know this first.</div></div>
+  <div class="term-card"><div class="term-word">✅ Is R:R at least 1:2?</div><div class="term-def">Calculate entry, stop, and target. If the math doesn't work — no trade.</div></div>
+  <div class="term-card"><div class="term-word">✅ Is volume confirming?</div><div class="term-def">High volume on the breakout or setup? Low volume during the pullback?</div></div>
+  <div class="term-card"><div class="term-word">✅ Any major news risk?</div><div class="term-def">Earnings report coming? Fed meeting? These can invalidate technical setups. Be aware.</div></div>
+</div>`
+      },
+      {
+        title: "Entry Techniques",
+        content: `<h2 class="lesson-section-title">When and how to enter</h2>
+<p class="lesson-text">There are two main entry approaches. Neither is perfect — you'll miss some trades with confirmation, and get faked out with anticipation. Choose based on your risk tolerance.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Breakout Entry</div><div class="term-def">Enter when price breaks above resistance with volume. Higher risk/reward, more fakeouts. Set a buy stop order above the level.</div></div>
+  <div class="term-card"><div class="term-word">Pullback Entry ✅</div><div class="term-def">Wait for price to break out, then pull back to the breakout level (now support) and enter on the re-test. Lower risk, more confirmation. Preferred by most swing traders.</div></div>
+  <div class="term-card"><div class="term-word">Limit Order</div><div class="term-def">Pre-set the price you want to enter at. Order fills when price reaches your target. Best for pullback entries.</div></div>
+  <div class="term-card"><div class="term-word">Market Order</div><div class="term-def">Buy at current market price immediately. Use for breakout entries or fast-moving stocks. Can get a bad fill if spread is wide.</div></div>
+</div>`
+      },
+      {
+        title: "Managing the Trade",
+        content: `<h2 class="lesson-section-title">After you're in — now what?</h2>
+<p class="lesson-text">Most traders put effort into finding entries and forget that <strong>trade management is where the money is actually made or lost</strong>.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Trail Your Stop</div><div class="term-def">As price moves in your favor, move your stop loss up (for longs) to lock in profits. If price reverses, you exit with a profit instead of breaking even or losing.</div></div>
+  <div class="term-card"><div class="term-word">Take Partial Profits</div><div class="term-def">At 1:1 R:R or first target, sell half your position. Remove the risk. Let the rest ride to full target. This reduces pressure and lets winners run.</div></div>
+  <div class="term-card"><div class="term-word">Let Winners Run</div><div class="term-def">Don't close a winning trade too early out of fear. If your thesis is still valid and price structure holds, stay in.</div></div>
+  <div class="term-card"><div class="term-word">Cut Losers Fast</div><div class="term-def">When price hits your stop loss, exit immediately. Don't hope. Don't average down. Exit and move on.</div></div>
+</div>
+<div class="callout"><strong>The hardest skill</strong>Sitting on a winning trade when it's going in your direction. The natural instinct is to take profit early. Train yourself to let it reach your target.</div>`
+      },
+      {
+        title: "The Trading Journal",
+        content: `<h2 class="lesson-section-title">Your unfair advantage</h2>
+<p class="lesson-text">A trading journal is where you record every trade — what you saw, why you entered, how you managed it, and what happened. Most traders skip this. That's why most traders don't improve.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">What to Record</div><div class="term-def">Date, ticker, setup type, entry price, stop loss, target, position size, exit price, P&L, screenshot, and notes on what you were thinking.</div></div>
+  <div class="term-card"><div class="term-word">Review Weekly</div><div class="term-def">What setups worked? What failed? Was your R:R maintained? Did you follow your plan? Patterns in your mistakes are how you fix them.</div></div>
+  <div class="term-card"><div class="term-word">Track Metrics</div><div class="term-def">Win rate, average win size, average loss size, total R:R, best/worst setups. The data shows you where your edge is.</div></div>
+</div>
+<div class="callout info"><strong>Best Tools</strong>TradingView (charts + built-in journal), Excel/Google Sheets (custom), Notion, or even a physical notebook. The tool doesn't matter — the habit does.</div>`
+      }
+    ],
+    quiz: [
+      { q: "What should you determine BEFORE entering a trade?", opts: ["Target price only", "Entry, stop loss, and target — all three before you enter", "The company's earnings history", "The stock's 52-week high"], ans: 1, exp: "Plan the full trade: entry, stop loss, target, and check the R:R. Never enter without knowing where you'll exit." },
+      { q: "What is a pullback entry?", opts: ["Entering as soon as price drops", "Entering after a breakout, when price re-tests the breakout level as support", "Buying at the all-time high", "Entering on a downtrend"], ans: 1, exp: "Pullback entry = price breaks out → pulls back to old resistance (now support) → you enter on the re-test. Lower risk entry." },
+      { q: "What does 'trailing your stop' mean?", opts: ["Moving your stop loss down as price falls", "Moving your stop loss up as price rises, to lock in profits", "Removing your stop loss once you're in profit", "Setting two stop losses"], ans: 1, exp: "Trailing stop = you move the stop up as price rises, protecting more profit while letting the trade run." },
+      { q: "Why should you keep a trading journal?", opts: ["Required by brokers", "To review your mistakes and patterns so you can improve systematically", "To impress other traders", "To track your stock watchlist"], ans: 1, exp: "A journal reveals patterns in your wins and mistakes. It's the only way to improve deliberately, not randomly." },
+      { q: "What is 'taking partial profits'?", opts: ["Selling all shares at a small gain", "Selling half your position at a first target to reduce risk, letting rest run", "Taking profits once per week", "Only trading part of the day"], ans: 1, exp: "Selling partial at the first target removes risk from the table. The remaining position can run to full target stress-free." }
+    ]
+  },
+
+  {
+    id: 7,
+    title: "Finding Stocks & Building a Routine",
+    desc: "How to scan for opportunities, structure your day, and build real-world trading habits.",
+    tag: "advanced",
+    icon: "🔍",
+    pages: [
+      {
+        title: "How to Find Stocks to Trade",
+        content: `<h2 class="lesson-section-title">You need a watchlist, not a guess</h2>
+<p class="lesson-text">You don't wait for someone on social media to tell you what to trade. You build a <strong>systematic scanning process</strong> that surfaces strong setups every week.</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Stock Screeners</div><div class="term-def">Tools that filter thousands of stocks to find ones meeting your criteria. Key tools: Finviz (free), TradingView Screener, TC2000.</div></div>
+  <div class="term-card"><div class="term-word">What to Screen For</div><div class="term-def">Uptrend on weekly chart, price near key support or in consolidation, above 50 and 200 MA, high relative volume, decent market cap.</div></div>
+  <div class="term-card"><div class="term-word">Relative Strength</div><div class="term-def">Stocks holding up well while the overall market is weak. These lead when the market turns. The strongest stocks in the strongest sectors.</div></div>
+  <div class="term-card"><div class="term-word">Sector Rotation</div><div class="term-def">Money moves between sectors — tech, energy, healthcare, financials. When one sector is hot, trade stocks IN that sector.</div></div>
+</div>`
+      },
+      {
+        title: "The Swing Trader's Weekly Routine",
+        content: `<h2 class="lesson-section-title">Structure = consistency = results</h2>
+<p class="lesson-text">Successful swing trading runs on routine. Here's how to structure your week so you're always prepared without trading becoming a second job:</p>
+<div class="term-grid">
+  <div class="term-card"><div class="term-word">Sunday (30-60 min)</div><div class="term-def">Scan for setups. Build your watchlist for the week. Check earnings calendars. Plan your trades. Know your entries and stops BEFORE the week starts.</div></div>
+  <div class="term-card"><div class="term-word">Pre-Market (5-15 min)</div><div class="term-def">Check if any watchlist stocks moved overnigh
